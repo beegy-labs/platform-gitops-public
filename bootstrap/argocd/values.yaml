@@ -1,0 +1,74 @@
+# Helm owns the control plane of Argo CD. VKS owns the CNI and Gateway API.
+fullnameOverride: argocd
+createClusterRoles: false
+createAggregateRoles: false
+crds:
+  keep: true
+global:
+  revisionHistoryLimit: 2
+  networkPolicy:
+    # Ingress to this namespace is restricted by the Cilium policy in bootstrap.
+    create: false
+  nodeSelector:
+    kubernetes.io/os: linux
+configs:
+  secret:
+    # The operator initializes credentials independently of the Helm release history.
+    createSecret: false
+  cm:
+    admin.enabled: true
+    users.anonymous.enabled: false
+    exec.enabled: false
+    application.resourceTrackingMethod: annotation
+    resource.respectRBAC: strict
+    resource.inclusions: |
+      - apiGroups: [""]
+        kinds: [ConfigMap, Service, Pod]
+      - apiGroups: [apps]
+        kinds: [Deployment, ReplicaSet, StatefulSet]
+      - apiGroups: [batch]
+        kinds: [Job, CronJob]
+      - apiGroups: [gateway.networking.k8s.io]
+        kinds: [HTTPRoute]
+  rbac:
+    policy.default: role:none
+  params:
+    server.insecure: false
+    server.disable.auth: false
+    controller.status.processors: 4
+    controller.operation.processors: 2
+    reposerver.parallelism.limit: 2
+  clusterCredentials:
+    in-cluster:
+      server: https://kubernetes.default.svc
+      namespaces: vmotter-workloads
+      clusterResources: "false"
+      config:
+        tlsClientConfig:
+          insecure: false
+controller:
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 768Mi}
+repoServer:
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 512Mi}
+server:
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: false
+  resources:
+    requests: {cpu: 50m, memory: 96Mi}
+    limits: {memory: 384Mi}
+redis:
+  resources:
+    requests: {cpu: 25m, memory: 32Mi}
+    limits: {memory: 192Mi}
+dex:
+  enabled: false
+notifications:
+  enabled: false
+applicationSet:
+  replicas: 0

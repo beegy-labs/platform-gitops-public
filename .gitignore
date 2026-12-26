@@ -1,0 +1,26 @@
+# Operator material is never tracked.
+.secrets
+.local/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.kubeconfig
+kubeconfig
+admin.conf
+*.vault
+*.age
+*.retry
+*.log
+*.tgz
+*.tar.gz
+*.crt
+*.token
+*.tfstate*
+.terraform/
+.DS_Store
+.cache/
+__pycache__/
+*.py[cod]
+.venv/

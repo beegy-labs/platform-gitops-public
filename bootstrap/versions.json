@@ -1,0 +1,17 @@
+{
+  "helm": {
+    "version": "3.22.2",
+    "linux-amd64-binary": "3c0d3b74fc5d5d4a86572103c234cfc38ae3860de15012d15f52900948f4ceea",
+    "linux-amd64": "ceb5ab7ba9f8e973a79c23fe68b5932dbf4f943cb2de0679aaf54e68794a9ffd",
+    "darwin-arm64": "b27f240a5dd58a5a13173b90427fcd6a231f99dc8f3a5ae0246bac3766d0f189"
+  },
+  "argo_cd": {
+    "chart": "10.20.14",
+    "version": "v3.6.7",
+    "sha256": "7968492da54e6185dfcdb87d51b15cea29b8a07025e263111d20bc77a2e5fb43"
+  },
+  "cilium": {
+    "version": "v1.20.6",
+    "gateway_class": "vmotter-private-nodeport"
+  }
+}

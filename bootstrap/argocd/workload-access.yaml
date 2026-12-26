@@ -1,0 +1,77 @@
+# The API server can inspect workloads. Only the reconciler can change them.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vks-gitops-reader
+  namespace: vmotter-workloads
+  labels:
+    app.kubernetes.io/managed-by: platform-gitops
+rules:
+  - apiGroups: [""]
+    resources: [configmaps, services, pods, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets]
+    verbs: [get, list, watch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch]
+  - apiGroups: [gateway.networking.k8s.io]
+    resources: [httproutes]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vks-gitops-writer
+  namespace: vmotter-workloads
+  labels:
+    app.kubernetes.io/managed-by: platform-gitops
+rules:
+  - apiGroups: [""]
+    resources: [configmaps, services]
+    verbs: [create, update, patch, delete]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets]
+    verbs: [create, update, patch, delete]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [create, update, patch, delete]
+  - apiGroups: [gateway.networking.k8s.io]
+    resources: [httproutes]
+    verbs: [create, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: vks-gitops-reader
+  namespace: vmotter-workloads
+  labels:
+    app.kubernetes.io/managed-by: platform-gitops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: vks-gitops-reader
+subjects:
+  - kind: ServiceAccount
+    name: argocd-application-controller
+    namespace: argocd
+  - kind: ServiceAccount
+    name: argocd-server
+    namespace: argocd
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: vks-gitops-writer
+  namespace: vmotter-workloads
+  labels:
+    app.kubernetes.io/managed-by: platform-gitops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: vks-gitops-writer
+subjects:
+  - kind: ServiceAccount
+    name: argocd-application-controller
+    namespace: argocd
